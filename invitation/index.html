@@ -775,8 +775,7 @@ button{font:inherit;color:inherit}
   var music=(function(){
     var SRC="../audio/music.mp3?v=2", btn=document.getElementById("musicBtn");
     var AC=window.AudioContext||window.webkitAudioContext, ctx=null, gain=null, node=null, el=null, keep=null;
-    var started=false, playing=false, muted=false, dataP=null;
-    try{ dataP = fetch(SRC).then(function(r){ return r.arrayBuffer(); }); }catch(e){ dataP=null; }
+    var started=false, playing=false, muted=true, dataP=null;   // starts muted; the guest turns the music on with the button
     function noop(){}
     function safePlay(a){ try{ var p=a.play(); if(p&&p.catch) p.catch(noop); }catch(e){} }
     function label(){ btn.classList.toggle("off", muted); btn.setAttribute("aria-label", muted?(lang==="ar"?"تشغيل الموسيقى":"Play music"):(lang==="ar"?"كتم الموسيقى":"Mute music")); }
@@ -787,6 +786,7 @@ button{font:inherit;color:inherit}
       el.muted=muted; safePlay(el);
     }
     function startWebAudio(){
+      try{ dataP = fetch(SRC).then(function(r){ return r.arrayBuffer(); }); }catch(e){ dataP=null; }
       if(!AC||!dataP) return fallback();
       try{ ctx=new AC(); }catch(e){ return fallback(); }
       gain=ctx.createGain(); gain.gain.value=muted?0:1; gain.connect(ctx.destination);
@@ -799,6 +799,7 @@ button{font:inherit;color:inherit}
     }
     function start(){ if(started) return; started=true; startWebAudio(); }
     function resume(){ // called from any user gesture
+      if(muted) return;        // nothing is downloaded or played until the guest unmutes
       if(!started) start();
       if(ctx&&ctx.state!=="running"){ ctx.resume().then(function(){ playing=!!node; label(); }, noop); if(keep) safePlay(keep); }
       if(el&&el.paused&&!muted) safePlay(el);
@@ -807,7 +808,7 @@ button{font:inherit;color:inherit}
     btn.addEventListener("click", function(e){ e.stopPropagation(); muted=!muted; if(gain&&ctx) gain.gain.setTargetAtTime(muted?0:1, ctx.currentTime, 0.05); if(el) el.muted=muted; if(!muted) resume(); label(); });
     document.addEventListener("visibilitychange", function(){ if(!document.hidden && started && !muted) resume(); });
     // try right away on landing (works where the browser allows sound without a touch)
-    btn.hidden=false; label(); start();
+    btn.hidden=false; label();
     return { start:resume, relabel:label };
   })();
 
