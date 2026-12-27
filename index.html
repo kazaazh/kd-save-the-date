@@ -86,15 +86,13 @@ li.fail .bar i{background:#a4453f}
 
     <div class="acts">
       <label class="act"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="1.500"/><path d="M3.500 15.500l4.500-4.500 4 4 2.500-2.500 6 6"/><circle cx="15.500" cy="9.500" r="1.300"/></svg><span data-t="pick">Upload photos &amp; videos</span><input id="inPick" type="file" accept="image/*,video/*" multiple></label>
-      <label class="act ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.200" r="3.600"/></svg><span data-t="photo">Take a photo</span><input id="inPhoto" type="file" accept="image/*" capture="environment"></label>
-      <label class="act ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.500" width="12.500" height="11" rx="1.500"/><path d="M15.500 10.500L21 7.500v9l-5.500-3z"/></svg><span data-t="video">Record a video</span><input id="inVideo" type="file" accept="video/*" capture="environment"></label>
     </div>
 
     <p class="status" id="status" aria-live="polite"></p>
     <p class="keep" id="keep" hidden data-t="keep">Please keep this page open until everything is sent.</p>
     <ul class="queue" id="queue"></ul>
   </main>
-  <p class="foot">26 · 12 · 26 &nbsp;·&nbsp; DUBAI<span style="opacity:.45;letter-spacing:.1em"> &nbsp;·&nbsp; v11</span></p>
+  <p class="foot">26 · 12 · 26 &nbsp;·&nbsp; DUBAI</p>
 </div>
 
 <script>
@@ -157,7 +155,7 @@ li.fail .bar i{background:#a4453f}
     if(!isVideo){ try{ var u=URL.createObjectURL(file); li.querySelector(".thumb").style.backgroundImage="url("+u+")"; it.thumbUrl=u; }catch(e){} }
     items.push(it); refreshStatus(); pump();
   }
-  ["inPhoto","inVideo","inPick"].forEach(function(id){ var inp=document.getElementById(id); inp.addEventListener("change", function(){ [].forEach.call(inp.files||[], add); inp.value=""; }); });
+  ["inPick"].forEach(function(id){ var inp=document.getElementById(id); inp.addEventListener("change", function(){ [].forEach.call(inp.files||[], add); inp.value=""; }); });
 
   function pump(){
     while(running<MAX_PARALLEL){
